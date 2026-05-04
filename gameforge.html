@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameForge — Branded Game Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0d0d0d;--ink2:#3a3a3a;--ink3:#888;--surface:#f5f3ee;--white:#fff;--accent:#ff4d1c;--accent2:#1c3fff;--border:#e0ddd6;--radius:12px;--radius-lg:20px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2.5rem;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:0;z-index:100}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-.03em}
+.logo span{color:var(--accent)}
+.badge{font-family:'DM Mono',monospace;font-size:11px;background:var(--ink);color:var(--white);padding:3px 10px;border-radius:100px;letter-spacing:.04em}
+main{max-width:980px;margin:0 auto;padding:3rem 2rem 6rem}
+.hero{margin-bottom:2.5rem}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,4vw,3rem);line-height:1.05;letter-spacing:-.03em;margin-bottom:.75rem}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{color:var(--ink2);font-size:1rem;font-weight:300;max-width:500px;line-height:1.65}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;letter-spacing:-.01em;margin-bottom:1.25rem;display:flex;align-items:center;gap:10px}
+.card-num{width:28px;height:28px;background:var(--surface);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink2);flex-shrink:0}
+.upload-zone{border:1.5px dashed var(--border);border-radius:var(--radius);padding:2.5rem 2rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:#fff8f6}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{width:48px;height:48px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px}
+.upload-zone h3{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;margin-bottom:4px}
+.upload-zone p{font-size:13px;color:var(--ink3)}
+.sg-upload-zone{border:2px dashed var(--accent2);border-radius:var(--radius-lg);padding:3rem 2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#f8f9ff}
+.sg-upload-zone:hover,.sg-upload-zone.dragover{background:#eef1ff;border-color:var(--accent)}
+.sg-upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.sg-icon{font-size:40px;margin-bottom:1rem}
+.sg-upload-zone h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:.5rem}
+.sg-upload-zone p{font-size:14px;color:var(--ink2);max-width:360px;margin:0 auto}
+.sg-formats{display:flex;gap:8px;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+.sg-fmt{font-family:'DM Mono',monospace;font-size:11px;background:var(--white);border:1px solid var(--border);border-radius:6px;padding:3px 10px;color:var(--ink2)}
+.info-bar{display:flex;align-items:flex-start;gap:10px;background:#f0f3ff;border:1px solid #c5ccff;border-radius:var(--radius);padding:.875rem 1.25rem;font-size:13px;color:#1c3fff;line-height:1.5;margin-bottom:1.25rem}
+.sections-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.sections-header h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.sections-actions{display:flex;gap:8px}
+.btn-xs{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;transition:background .15s}
+.btn-xs:hover{background:var(--border)}
+.section-list{display:flex;flex-direction:column;gap:8px}
+.section-item{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .15s}
+.section-item.selected{border-color:var(--accent2)}
+.section-header-row{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;background:var(--white);user-select:none}
+.section-header-row:hover{background:var(--surface)}
+.section-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:10px;color:transparent}
+.section-item.selected .section-check{background:var(--accent2);border-color:var(--accent2);color:white}
+.section-tag{font-family:'DM Mono',monospace;font-size:10px;background:var(--surface);border:1px solid var(--border);padding:2px 8px;border-radius:5px;color:var(--ink3);flex-shrink:0}
+.section-item.selected .section-tag{background:#eef1ff;border-color:#c5ccff;color:var(--accent2)}
+.section-title-text{font-size:14px;font-weight:500;flex:1}
+.section-toggle-btn{font-size:11px;color:var(--ink3);flex-shrink:0;transition:transform .2s}
+.section-item.expanded .section-toggle-btn{transform:rotate(180deg)}
+.section-body{display:none;padding:10px 14px 14px;background:var(--surface);border-top:1px solid var(--border);font-size:13px;color:var(--ink2);line-height:1.6;white-space:pre-wrap;max-height:180px;overflow-y:auto}
+.section-item.expanded .section-body{display:block}
+.field-label{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
+input[type="text"],input[type="password"],textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s}
+input[type="text"]:focus,input[type="password"]:focus,textarea:focus{border-color:var(--accent2)}
+textarea{resize:vertical;min-height:80px}
+.field-group{margin-bottom:1.25rem}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:1.25rem}
+.asset-thumb{aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:8px}
+.asset-thumb img{width:100%;height:75%;object-fit:contain;padding:4px}
+.asset-thumb .remove-btn{position:absolute;top:4px;right:4px;width:18px;height:18px;background:rgba(0,0,0,.6);color:white;border:none;border-radius:50%;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;z-index:2}
+.asset-label{font-size:10px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;text-align:center}
+.game-type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.game-type-card{border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem;cursor:pointer;transition:border-color .15s,background .15s;text-align:center}
+.game-type-card:hover{border-color:var(--ink)}
+.game-type-card.selected{border-color:var(--accent2);background:#f0f3ff}
+.gt-icon{font-size:24px;margin-bottom:6px}
+.gt-name{font-size:13px;font-weight:500}
+.gt-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+.generate-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:1rem 1.5rem;background:var(--ink);color:var(--white);border:none;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;letter-spacing:-.01em;cursor:pointer;transition:background .15s,transform .1s;margin-top:.5rem}
+.generate-btn:hover{background:#222}
+.generate-btn:active{transform:scale(.99)}
+.generate-btn:disabled{background:var(--border);color:var(--ink3);cursor:not-allowed;transform:none}
+.btn-accent{color:var(--accent)}
+.parse-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:.875rem 1.5rem;background:var(--accent2);color:white;border:none;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:background .15s;margin-top:1.25rem;width:100%}
+.parse-btn:hover{background:#0f29d4}
+.parse-btn:disabled{background:var(--border);color:var(--ink3);cursor:not-allowed}
+#output-section{display:none;margin-top:2rem}
+.output-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.output-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.output-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.output-actions{display:flex;gap:8px}
+.btn-sm{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;transition:background .15s}
+.btn-sm:hover{background:var(--border)}
+.btn-primary-sm{background:var(--accent2);color:white;border-color:var(--accent2)}
+.btn-primary-sm:hover{background:#0f29d4;border-color:#0f29d4}
+#preview-frame{width:100%;height:580px;border:none;display:block}
+.loading-state{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;padding:4rem 2rem;text-align:center}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{font-family:'DM Mono',monospace;font-size:13px;color:var(--ink3)}
+.loading-sub{font-size:12px;color:var(--ink3);opacity:.7}
+.error-box{display:none;background:#fff5f5;border:1px solid #fcc;border-radius:var(--radius);padding:1rem 1.25rem;font-size:14px;color:#c00;margin-top:1rem;line-height:1.5}
+.success-bar{display:none;align-items:center;gap:10px;background:#f0fff4;border:1px solid #9be;border-radius:var(--radius);padding:.75rem 1.25rem;font-size:14px;color:#065;margin-bottom:1rem}
+.key-note{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.5}
+.key-note a{color:var(--accent2)}
+.or-divider{display:flex;align-items:center;gap:10px;margin:1.25rem 0;color:var(--ink3);font-size:12px}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.file-loaded-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem 1.25rem}
+.sel-status{margin-top:1rem;padding:.875rem 1.25rem;background:var(--surface);border-radius:var(--radius);font-size:13px;color:var(--ink2)}
+@media(max-width:600px){header{padding:1rem 1.25rem}main{padding:2rem 1.25rem 4rem}.field-row{grid-template-columns:1fr}.game-type-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Game<span>Forge</span></div>
+  <span class="badge">BETA</span>
+</header>
+<main>
+  <div class="hero">
+    <h1>Turn brand assets into<br><em>playable games</em></h1>
+    <p>Upload a style guide, pick the sections you want, add images, and generate a downloadable branded HTML5 game.</p>
+  </div>
+
+  <!-- API Key — hidden automatically when Railway server is configured -->
+  <div class="card" id="api-key-card">
+    <div class="card-title"><span class="card-num">⚙</span> Anthropic API Key</div>
+    <input type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off">
+    <p class="key-note">Used only in your browser — sent directly to Anthropic. Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+  </div>
+
+  <!-- Step 1: Style Guide -->
+  <div class="card">
+    <div class="card-title"><span class="card-num">1</span> Upload Style Guide</div>
+    <div class="info-bar">ℹ️ Upload a plain-text version of your style guide. AI will read it and break it into sections — you pick which ones go into the game.</div>
+
+    <div class="sg-upload-zone" id="sg-upload-zone">
+      <input type="file" id="sg-file-input" accept=".txt,.md,.csv,.pdf,.doc,.docx,text/plain,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg,image/webp">
+      <div class="sg-icon">📋</div>
+      <h2>Drop your style guide here</h2>
+      <p>PDF, Word doc, image, or text file — AI reads it and breaks it into sections you can pick from</p>
+      <div class="sg-formats">
+        <span class="sg-fmt">PDF</span>
+        <span class="sg-fmt">DOCX</span>
+        <span class="sg-fmt">PNG</span>
+        <span class="sg-fmt">JPG</span>
+        <span class="sg-fmt">TXT</span>
+      </div>
+    </div>
+
+    <div id="sg-file-info" style="display:none;margin-top:1rem">
+      <div class="file-loaded-row">
+        <span style="font-size:20px">📄</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="sg-file-name"></div>
+          <div style="font-size:12px;color:var(--ink3)" id="sg-file-meta"></div>
+        </div>
+        <button class="btn-xs" id="sg-remove-btn">Remove</button>
+      </div>
+      <button class="parse-btn" id="parse-btn">✨ Parse into Sections</button>
+    </div>
+
+    <div id="sections-output" style="display:none;margin-top:1.5rem">
+      <div class="sections-header">
+        <h3 id="sections-label">Sections found</h3>
+        <div class="sections-actions">
+          <button class="btn-xs" id="select-all-btn">Select all</button>
+          <button class="btn-xs" id="deselect-all-btn">Deselect all</button>
+        </div>
+      </div>
+      <div class="section-list" id="section-list"></div>
+      <div class="sel-status" id="sel-status">0 sections selected</div>
+    </div>
+
+    <div class="or-divider"><span>or skip — describe the brand manually below</span></div>
+    <p style="font-size:13px;color:var(--ink3);text-align:center">No style guide? Just fill in the Brand Information card.</p>
+  </div>
+
+  <!-- Step 2: Brand Info -->
+  <div class="card">
+    <div class="card-title"><span class="card-num">2</span> Brand Information</div>
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Brand / Company Name *</label>
+        <input type="text" id="brand-name" placeholder="e.g. The Moodsters">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Target Audience</label>
+        <input type="text" id="audience" placeholder="e.g. Kids ages 4–8">
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Brand Colors (hex codes)</label>
+      <input type="text" id="brand-colors" placeholder="e.g. #FFD700, #FF6B6B, #4ECDC4, #87CEEB, #90EE90">
+    </div>
+    <div class="field-group" style="margin-bottom:0">
+      <label class="field-label">Extra notes or requirements <span style="font-weight:400;color:var(--ink3)">(optional)</span></label>
+      <textarea id="extra-reqs" placeholder="e.g. Show the logo on start screen. Keep language positive. Mascot is named Coz." style="min-height:64px"></textarea>
+    </div>
+  </div>
+
+  <!-- Step 3: Images -->
+  <div class="card">
+    <div class="card-title"><span class="card-num">3</span> Brand Images <span style="font-size:12px;font-weight:400;color:var(--ink3);margin-left:4px">(optional, max 3)</span></div>
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
+      <div class="upload-icon">🖼️</div>
+      <h3>Drop images here or click to browse</h3>
+      <p>Logos, characters, icons — PNG, JPG, GIF, WebP</p>
+    </div>
+    <div class="asset-grid" id="asset-grid"></div>
+  </div>
+
+  <!-- Step 4: Game Type -->
+  <div class="card">
+    <div class="card-title"><span class="card-num">4</span> Game Type</div>
+    <div class="game-type-grid" id="game-type-grid">
+      <div class="game-type-card selected" data-type="auto"><div class="gt-icon">✨</div><div class="gt-name">AI Decides</div><div class="gt-desc">Best fit for brand</div></div>
+      <div class="game-type-card" data-type="memory"><div class="gt-icon">🃏</div><div class="gt-name">Memory Match</div><div class="gt-desc">Flip &amp; match cards</div></div>
+      <div class="game-type-card" data-type="whackamole"><div class="gt-icon">🔨</div><div class="gt-name">Whack-a-Mole</div><div class="gt-desc">Tap to score</div></div>
+      <div class="game-type-card" data-type="trivia"><div class="gt-icon">🧠</div><div class="gt-name">Brand Trivia</div><div class="gt-desc">Multiple choice quiz</div></div>
+      <div class="game-type-card" data-type="runner"><div class="gt-icon">🏃</div><div class="gt-name">Endless Runner</div><div class="gt-desc">Jump &amp; dodge</div></div>
+      <div class="game-type-card" data-type="catch"><div class="gt-icon">🎯</div><div class="gt-name">Catch &amp; Collect</div><div class="gt-desc">Collect falling items</div></div>
+      <div class="game-type-card" data-type="puzzle"><div class="gt-icon">🧩</div><div class="gt-name">Drag &amp; Sort</div><div class="gt-desc">Sort &amp; organise</div></div>
+      <div class="game-type-card" data-type="clicker"><div class="gt-icon">👆</div><div class="gt-name">Clicker</div><div class="gt-desc">Idle tapper game</div></div>
+    </div>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+  <button class="generate-btn" id="generate-btn"><span>Generate</span> <span class="btn-accent">Game</span> <span>→</span></button>
+
+  <!-- Output -->
+  <div id="output-section">
+    <div class="success-bar" id="success-bar">✅ Game ready! Preview below — hit Download to share.</div>
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-title" id="output-title">🎮 Your Branded Game</div>
+        <div class="output-actions">
+          <button class="btn-sm" id="copy-btn">Copy HTML</button>
+          <button class="btn-sm" id="regen-btn">Regenerate</button>
+          <button class="btn-sm btn-primary-sm" id="download-btn">⬇ Download .html</button>
+        </div>
+      </div>
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <div class="loading-msg" id="loading-msg">Reading brand context...</div>
+        <div class="loading-sub">Usually takes 20–40 seconds</div>
+      </div>
+      <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin" style="display:none"></iframe>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Config — update this to your Railway URL once deployed ──────────────────
+// Set to your Railway server URL to hide your API key from clients entirely.
+// While it's empty, the app falls back to calling Anthropic directly (requires API key field).
+const RAILWAY_URL = ''; // e.g. 'https://gameforge-api-production.up.railway.app'
+
+let uploadedAssets = [];
+let selectedGameType = 'auto';
+let generatedHTML = '';
+let parsedSections = [];
+let sgFileText = '';
+
+const $ = id => document.getElementById(id);
+
+// ── Style guide upload ──────────────────────────────────────────────────────
+const sgZone = $('sg-upload-zone'), sgInput = $('sg-file-input');
+sgZone.addEventListener('dragover', e=>{e.preventDefault();sgZone.classList.add('dragover')});
+sgZone.addEventListener('dragleave', ()=>sgZone.classList.remove('dragover'));
+sgZone.addEventListener('drop', e=>{e.preventDefault();sgZone.classList.remove('dragover');loadSG(e.dataTransfer.files[0])});
+sgInput.addEventListener('change', ()=>loadSG(sgInput.files[0]));
+
+function fmtBytes(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'}
+
+// Stored file for parsing
+let sgFile = null;
+let sgImageDataUrl = null;
+let sgImageType = null;
+
+function loadSG(file) {
+  if (!file) return;
+  sgFile = file; sgFileText = ''; sgImageDataUrl = null; sgImageType = null;
+
+  const name = file.name.toLowerCase();
+  const isImage = file.type.startsWith('image/');
+
+  $('sg-file-name').textContent = file.name;
+  $('sg-file-meta').textContent = fmtBytes(file.size) + ' · Ready to parse';
+  $('sg-file-info').style.display = 'block';
+  $('sections-output').style.display = 'none';
+  parsedSections = [];
+
+  if (isImage) {
+    const r = new FileReader();
+    r.onload = e => {
+      sgImageDataUrl = e.target.result;
+      sgImageType = file.type;
+      $('sg-file-meta').textContent = fmtBytes(file.size) + ' · Image — AI will read visually';
+    };
+    r.readAsDataURL(file);
+  } else if (!name.endsWith('.pdf') && !file.type.includes('pdf') && !name.endsWith('.docx') && !name.endsWith('.doc')) {
+    // Plain text / markdown — read now so we have it
+    const r = new FileReader();
+    r.onload = e => {
+      sgFileText = e.target.result;
+      $('sg-file-meta').textContent = fmtBytes(file.size) + ' · ' + sgFileText.split('\n').length + ' lines';
+    };
+    r.readAsText(file);
+  }
+  // PDFs and Word docs are read as base64 at parse time
+}
+
+$('sg-remove-btn').addEventListener('click', ()=>{
+  sgFile=null; sgFileText=''; parsedSections=[]; sgImageDataUrl=null; sgImageType=null;
+  $('sg-file-info').style.display='none';
+  $('sections-output').style.display='none';
+  sgInput.value='';
+});
+
+// ── Parse via Claude ────────────────────────────────────────────────────────
+$('parse-btn').addEventListener('click', async () => {
+  const apiKey = $('api-key').value.trim();
+  if (!apiKey) { alert('Enter your Anthropic API key first.'); return; }
+  if (!sgFile) return;
+  const btn = $('parse-btn');
+  btn.disabled = true; btn.innerHTML = '⏳ Parsing...';
+
+  const sysPrompt = `You are a brand strategist extracting structured information from business brand documents for a game creation tool.
+
+Return ONLY a raw JSON array. No markdown, no explanation, no code fences. Just the JSON.
+Each object: {"title":"short section name","tag":"one of: Characters|Colors|Typography|Tone|Mission|Values|Audience|Story|Products|Rules|Other","content":"relevant text, max 350 chars"}
+Aim for 5–12 sections covering brand identity elements. Focus on visual design, characters, colors, and brand personality.
+Skip legal text, contact info, and table of contents pages.`;
+
+  try {
+    let msgContent;
+    const name = sgFile.name.toLowerCase();
+    const isPDF = sgFile.type.includes('pdf') || name.endsWith('.pdf');
+    const isWord = name.endsWith('.docx') || name.endsWith('.doc') || sgFile.type.includes('word');
+
+    if (sgImageDataUrl) {
+      const b64 = sgImageDataUrl.split(',')[1];
+      const mt = sgImageType === 'image/svg+xml' ? 'image/png' : sgImageType;
+      msgContent = [
+        { type: 'image', source: { type: 'base64', media_type: mt, data: b64 } },
+        { type: 'text', text: 'Extract brand identity information from this document for a game design tool.' }
+      ];
+    } else if (isPDF) {
+      $('sg-file-meta').textContent = fmtBytes(sgFile.size) + ' · Sending to AI...';
+      const arrayBuffer = await sgFile.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+      msgContent = [
+        { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 } },
+        { type: 'text', text: 'Extract brand identity information from this document for a game design tool.' }
+      ];
+    } else if (isWord) {
+      $('sg-file-meta').textContent = fmtBytes(sgFile.size) + ' · Extracting text...';
+      const arrayBuffer = await sgFile.arrayBuffer();
+      const arr = new Uint8Array(arrayBuffer);
+      let raw = '';
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i] > 31 && arr[i] < 127) raw += String.fromCharCode(arr[i]);
+      }
+      const matches = raw.match(/<w:t[^>]*>([^<]{1,200})<\/w:t>/g) || [];
+      const extracted = matches.map(m => m.replace(/<[^>]+>/g,'')).join(' ').replace(/\s+/g,' ').trim();
+      if (extracted.length < 100) throw new Error('Could not extract text from Word doc. Try saving it as a PDF first.');
+      msgContent = 'Extract brand identity information from this document for a game design tool:\n\n' + extracted.slice(0, 10000);
+    } else if (sgFileText && sgFileText.length > 50) {
+      msgContent = 'Extract brand identity information from this document for a game design tool:\n\n' + sgFileText.slice(0, 10000);
+    } else {
+      throw new Error('Could not read the file. Try saving it as a PDF or TXT.');
+    }
+
+    const extraHeaders = isPDF ? { 'anthropic-beta': 'pdfs-2024-09-25' } : {};
+    const res = await apiCall({
+      max_tokens: 3000,
+      system: sysPrompt,
+      messages: [{ role: 'user', content: msgContent }],
+      extra_headers: extraHeaders
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || 'Parse failed');
+    let raw = (data.content?.find(b=>b.type==='text')?.text||'[]').trim();
+    raw = raw.replace(/^```[\w]*\n?/,'').replace(/\n?```$/,'').trim();
+    parsedSections = JSON.parse(raw).map(s=>({...s,selected:true,expanded:false}));
+    if (parsedSections.length === 0) throw new Error('No sections found. The file may not contain readable brand content.');
+    renderSections();
+    $('sections-output').style.display = 'block';
+    $('sections-label').textContent = parsedSections.length + ' sections found — pick what to include';
+    $('sg-file-meta').textContent = fmtBytes(sgFile.size) + ' · ' + parsedSections.length + ' sections extracted';
+  } catch(err) {
+    alert('Could not parse: ' + err.message);
+  } finally {
+    btn.disabled=false; btn.innerHTML='✨ Parse into Sections';
+  }
+});
+
+function renderSections() {
+  $('section-list').innerHTML = parsedSections.map((s,i)=>`
+    <div class="section-item ${s.selected?'selected':''} ${s.expanded?'expanded':''}" id="si-${i}">
+      <div class="section-header-row" data-idx="${i}">
+        <div class="section-check">${s.selected?'✓':''}</div>
+        <span class="section-tag">${s.tag}</span>
+        <span class="section-title-text">${s.title}</span>
+        <span class="section-toggle-btn">▾</span>
+      </div>
+      <div class="section-body">${s.content}</div>
+    </div>
+  `).join('');
+  updateStatus();
+}
+
+document.addEventListener('click', e=>{
+  const row = e.target.closest('.section-header-row');
+  if (!row) return;
+  const i = parseInt(row.dataset.idx);
+  if (isNaN(i)) return;
+  parsedSections[i].selected = !parsedSections[i].selected;
+  parsedSections[i].expanded = !parsedSections[i].expanded;
+  renderSections();
+});
+
+function updateStatus() {
+  const n = parsedSections.filter(s=>s.selected).length;
+  $('sel-status').textContent = n + ' of ' + parsedSections.length + ' sections selected — these will shape your game';
+}
+
+$('select-all-btn').addEventListener('click',()=>{parsedSections.forEach(s=>s.selected=true);renderSections()});
+$('deselect-all-btn').addEventListener('click',()=>{parsedSections.forEach(s=>s.selected=false);renderSections()});
+
+// ── Image assets ────────────────────────────────────────────────────────────
+const imgZone = $('upload-zone'), imgInput = $('file-input');
+imgZone.addEventListener('dragover',e=>{e.preventDefault();imgZone.classList.add('dragover')});
+imgZone.addEventListener('dragleave',()=>imgZone.classList.remove('dragover'));
+imgZone.addEventListener('drop',e=>{e.preventDefault();imgZone.classList.remove('dragover');handleImgs(e.dataTransfer.files)});
+imgInput.addEventListener('change',()=>handleImgs(imgInput.files));
+
+function handleImgs(files) {
+  Array.from(files).forEach(file=>{
+    if (!file.type.startsWith('image/') || uploadedAssets.length>=3) return;
+    const r=new FileReader();
+    r.onload=e=>{uploadedAssets.push({name:file.name,dataUrl:e.target.result,type:file.type});renderAssets()};
+    r.readAsDataURL(file);
+  });
+}
+function renderAssets(){
+  $('asset-grid').innerHTML=uploadedAssets.map((a,i)=>`
+    <div class="asset-thumb">
+      <img src="${a.dataUrl}" alt="${a.name}">
+      <button class="remove-btn" onclick="removeAsset(${i})">✕</button>
+      <div class="asset-label">${a.name}</div>
+    </div>`).join('');
+}
+function removeAsset(i){uploadedAssets.splice(i,1);renderAssets()}
+
+// ── Game type ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.game-type-card').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.game-type-card').forEach(x=>x.classList.remove('selected'));
+  c.classList.add('selected'); selectedGameType=c.dataset.type;
+}));
+
+// ── Prompts ─────────────────────────────────────────────────────────────────
+function systemPrompt(){return `You are an expert HTML5 game developer creating fun, age-appropriate branded games for children's entertainment companies.
+Output ONLY a complete single-file HTML5 game. Start with <!DOCTYPE html>. No explanation, no markdown, no code fences.
+Requirements: vanilla JS/HTML/CSS only, no external libraries, Web Audio API for cheerful sounds, works on mobile and desktop, colorful start screen + gameplay + replay screen.`}
+
+function userPrompt(){
+  const brand=($('brand-name').value.trim()||'Unknown Brand');
+  const audience=($('audience').value.trim()||'General audience');
+  const colors=($('brand-colors').value.trim());
+  const extra=($('extra-reqs').value.trim());
+  const gtMap={
+    auto:'Choose the most fun and engaging game type for this brand and audience.',
+    memory:'Memory card matching game — brand characters or colors on card faces, smooth flip animation.',
+    whackamole:'Pop-up game — friendly brand characters appear and disappear, tap/click to score.',
+    trivia:'Multiple-choice quiz game with 8–10 fun brand-themed questions.',
+    runner:'Side-scrolling game — a brand character runs, jumps, and collects items.',
+    catch:'Catching game — brand-themed items fall from the top, player moves to collect them.',
+    puzzle:'Drag-and-drop matching or sorting game, brand-themed visuals.',
+    clicker:'Tapping game — click/tap to earn brand-themed points and see fun animations.'
+  };
+  const selected=parsedSections.filter(s=>s.selected);
+  let brandCtx='';
+  if(selected.length>0){
+    brandCtx='\n\nBRAND IDENTITY INFORMATION:\n';
+    selected.forEach(s=>{brandCtx+=`\n[${s.tag.toUpperCase()}] ${s.title}:\n${s.content}\n`});
+  }
+  const imgNote=uploadedAssets.length>0?'\nBrand images are embedded below as data URLs — use them in <img> tags or Canvas drawImage().':'\nNo images provided — create cheerful visuals using Canvas API, CSS shapes, and appropriate emoji.';
+  return `Create a fun, colorful branded HTML5 game for this children's entertainment brand:
+
+BRAND NAME: ${brand}
+AUDIENCE: ${audience}
+BRAND COLORS: ${colors||'Choose bright cheerful colors that match the brand'}
+${extra?'SPECIAL REQUESTS: '+extra:''}
+${brandCtx}
+GAME STYLE: ${gtMap[selectedGameType]||gtMap.auto}
+
+GAME REQUIREMENTS:
+- Display brand name prominently on a colorful start/welcome screen
+- Use brand colors consistently throughout all UI elements
+- Include a clear score counter or progress indicator during play
+- Add cheerful sound effects using the Web Audio API
+- Show a celebratory end screen with final score and a Play Again button
+- Keep controls simple — single click or tap to play
+- Large, clear buttons and text suitable for the target audience
+- Smooth, polished look throughout — this is a client deliverable
+${imgNote}
+
+Output the complete HTML file starting with <!DOCTYPE html>`;
+}
+
+// ── Central API caller — routes through Railway or directly ─────────────────
+function getApiKey() { return ($('api-key')?.value||'').trim(); }
+
+async function apiCall(body) {
+  if (RAILWAY_URL) {
+    // Route through your Railway server — no API key needed client-side
+    return fetch(RAILWAY_URL + '/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } else {
+    // Direct fallback — requires API key in the UI
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error('Please enter your Anthropic API key.');
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+      ...(body.extra_headers || {})
+    };
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: body.model || 'claude-sonnet-4-20250514',
+        max_tokens: body.max_tokens || 8000,
+        system: body.system,
+        messages: body.messages
+      })
+    });
+  }
+}
+
+// Hide API key card if Railway is configured
+if (RAILWAY_URL) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const card = document.getElementById('api-key-card');
+    if (card) card.style.display = 'none';
+  });
+}
+
+// ── API + retry ──────────────────────────────────────────────────────────────
+async function callAPI(withImages){
+  const text=userPrompt();
+  let content=text;
+  if(withImages&&uploadedAssets.length>0){
+    content=[{type:'text',text}];
+    uploadedAssets.slice(0,3).forEach(a=>{
+      const mt=a.type==='image/svg+xml'?'image/png':a.type;
+      const b64=a.dataUrl.split(',')[1];
+      if(b64)content.push({type:'image',source:{type:'base64',media_type:mt,data:b64}});
+    });
+  }
+  const res = await apiCall({ max_tokens:8000, system:systemPrompt(), messages:[{role:'user',content}] });
+  const data=await res.json();
+  if(!res.ok){const e=new Error(data?.error?.message||'API error '+res.status);e.status=res.status;e.raw=data?.error?.type;throw e}
+  return data;
+}
+
+const loadMsgs=['Reading brand context...','Designing game mechanics...','Writing game code...','Adding brand colors...','Building animations...','Almost there...'];
+let loadTimer;
+function startLoad(){let i=0;$('loading-msg').textContent=loadMsgs[0];loadTimer=setInterval(()=>{i=Math.min(i+1,loadMsgs.length-1);$('loading-msg').textContent=loadMsgs[i]},4500)}
+function stopLoad(){clearInterval(loadTimer)}
+function showErr(msg){$('error-box').innerHTML=msg;$('error-box').style.display='block';$('error-box').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function hideErr(){$('error-box').style.display='none'}
+
+async function generate(){
+  hideErr();
+  if(!RAILWAY_URL){
+    const apiKey=getApiKey();
+    if(!apiKey){showErr('Please enter your Anthropic API key.');return}
+  }
+  const brand=$('brand-name').value.trim();
+  if(!brand){showErr('Please enter a brand name.');return}
+
+  $('generate-btn').disabled=true;
+  $('output-section').style.display='block';
+  $('loading-state').style.display='flex';
+  $('preview-frame').style.display='none';
+  $('success-bar').style.display='none';
+  $('output-section').scrollIntoView({behavior:'smooth',block:'start'});
+  startLoad();
+
+  try{
+    let data;
+    try{data=await callAPI(true)}
+    catch(err){
+      const big=err.status===400||/too large|context|long context/i.test(err.message);
+      if(big&&uploadedAssets.length>0){$('loading-msg').textContent='Retrying without images...';data=await callAPI(false)}
+      else throw err;
+    }
+    let html=(data.content?.find(b=>b.type==='text')?.text||'').trim();
+    if(html.startsWith('```'))html=html.replace(/^```[\w]*\n?/,'').replace(/\n?```$/,'').trim();
+    if(!html.toLowerCase().includes('<!doctype')&&!html.toLowerCase().includes('<html'))throw new Error('AI did not return valid HTML. Try regenerating.');
+    generatedHTML=html;
+    stopLoad();
+    $('loading-state').style.display='none';
+    $('preview-frame').style.display='block';
+    $('success-bar').style.display='flex';
+    $('preview-frame').src=URL.createObjectURL(new Blob([generatedHTML],{type:'text/html'}));
+    $('output-title').textContent='🎮 '+brand+' — Branded Game';
+  }catch(err){
+    stopLoad();
+    $('loading-state').style.display='none';
+    $('output-section').style.display='none';
+    let msg=err.message||'Something went wrong.';
+    if(/401|auth/i.test(msg))msg='Invalid API key. Check at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.';
+    else if(/529|overload/i.test(msg))msg='Anthropic is busy. Wait 30 seconds and try again.';
+    else if(/credit|billing/i.test(msg))msg='Your Anthropic account needs credits. <a href="https://console.anthropic.com" target="_blank">Add billing →</a>';
+    else if(/block|content/i.test(msg))msg='Content was flagged by the safety filter. Simplify the brand description — avoid emotional or distressing language and try again.';
+    showErr(msg);
+  }finally{$('generate-btn').disabled=false}
+}
+
+$('generate-btn').addEventListener('click',generate);
+$('regen-btn').addEventListener('click',generate);
+$('download-btn').addEventListener('click',()=>{
+  if(!generatedHTML)return;
+  const slug=($('brand-name').value.trim()||'game').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([generatedHTML],{type:'text/html'}));
+  a.download=slug+'-game.html';a.click();
+});
+$('copy-btn').addEventListener('click',()=>{
+  if(!generatedHTML)return;
+  navigator.clipboard.writeText(generatedHTML).then(()=>{$('copy-btn').textContent='Copied!';setTimeout(()=>$('copy-btn').textContent='Copy HTML',2000)});
+});
+</script>
+</body>
+</html>
